@@ -42,7 +42,7 @@
                             <label>
                                 <input type="checkbox">
                                 Remember Me</label>
-                            <a href="#">Forgot Password?</a>
+                            <a href="Forgot.aspx">Forgot Password?</a>
                         </div>
 
                         <!-- Login Button -->
