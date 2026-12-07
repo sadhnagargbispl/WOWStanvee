@@ -184,7 +184,9 @@ public partial class Forgot : System.Web.UI.Page
         }
         catch (Exception ex)
         {
-            LogMailError(ex);
+            string pass = comp["mailPass"] == DBNull.Value ? null : comp["mailPass"].ToString();
+            LogMailError(new Exception("Host=[" + comp["mailHost"] + "] User=[" + comp["CompMail"] + "] PassLength=" +
+                (pass == null ? "NULL" : pass.Length.ToString()), ex));
             return false;
         }
     }
