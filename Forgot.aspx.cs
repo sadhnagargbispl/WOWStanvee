@@ -167,22 +167,37 @@ public partial class Forgot : System.Web.UI.Page
                 msg.Body = body;
                 msg.IsBodyHtml = true;
 
-                using (SmtpClient smtp = new SmtpClient(comp["mailHost"].ToString()))
+                // Titan (smtp.titan.email) accepts only TLS 1.2+
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+
+                using (SmtpClient smtp = new SmtpClient(comp["mailHost"].ToString().Trim()))
                 {
                     smtp.Port = 587;
                     smtp.EnableSsl = true;
                     smtp.UseDefaultCredentials = false;
                     smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
-                    smtp.Credentials = new NetworkCredential(comp["CompMail"].ToString(), comp["mailPass"].ToString());
+                    smtp.Credentials = new NetworkCredential(comp["CompMail"].ToString().Trim(), comp["mailPass"].ToString());
                     smtp.Send(msg);
                 }
             }
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            LogMailError(ex);
             return false;
         }
+    }
+
+    private void LogMailError(Exception ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(Server.MapPath("~/App_Data"));
+            string path = Server.MapPath("~/App_Data/MailError.log");
+            File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  Forgot: " + ex + Environment.NewLine + Environment.NewLine);
+        }
+        catch { }
     }
 
     private void ShowAlert(string message, string redirectUrl = null)
